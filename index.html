@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物件検索 — ai TRADING</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --border: #E0DDD6;
+  --text: #1A1A18;
+  --text-sub: #6B6860;
+  --accent: #1C4A8A;
+  --accent-light: #E8EFF8;
+  --green: #2D6A4F;
+  --green-light: #E8F4EE;
+  --amber: #92530A;
+  --amber-light: #FDF0E0;
+  --red: #8B2A2A;
+  --red-light: #FAE8E8;
+  --radius: 10px;
+  --mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.logo span {
+  color: var(--accent);
+}
+
+.header-badge {
+  font-size: 11px;
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 16px 80px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+
+.page-sub {
+  font-size: 13px;
+  color: var(--text-sub);
+  margin-bottom: 24px;
+}
+
+.search-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 4px 4px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  transition: border-color 0.15s;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+}
+
+.search-icon {
+  color: var(--text-sub);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-family: inherit;
+  font-size: 14px;
+  background: transparent;
+  color: var(--text);
+  padding: 10px 0;
+}
+
+.search-box input::placeholder { color: var(--text-sub); }
+
+.clear-btn {
+  border: none;
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-sub);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.filter-section {
+  margin-bottom: 20px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.tag-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-btn {
+  padding: 5px 13px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 400;
+}
+
+.tag-btn:hover { border-color: #BBBBB0; color: var(--text); }
+
+.tag-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 500;
+}
+
+.result-meta {
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-bottom: 16px;
+  font-family: var(--mono);
+}
+
+.result-meta strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+  transition: box-shadow 0.15s;
+}
+
+.card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.card-no {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 2px;
+  letter-spacing: -0.01em;
+}
+
+.card-youto {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.price-block { text-align: right; flex-shrink: 0; }
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.price-per {
+  font-size: 12px;
+  color: var(--text-sub);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-item {
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text-sub);
+  margin-bottom: 2px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.stat-val {
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.tag {
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tag-use { background: var(--green-light); color: var(--green); }
+.tag-loc { background: var(--accent-light); color: var(--accent); }
+.tag-feat { background: var(--amber-light); color: var(--amber); }
+.tag-alert { background: var(--red-light); color: var(--red); }
+
+.usage-panel {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.usage-header {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.usage-item {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  padding: 3px 0;
+  align-items: flex-start;
+}
+
+.usage-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+.card-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.map-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-link:hover { text-decoration: underline; }
+
+.chime-badge {
+  font-size: 11px;
+  color: var(--text-sub);
+  font-family: var(--mono);
+}
+
+.no-result {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--text-sub);
+}
+
+.no-result-icon { font-size: 32px; margin-bottom: 8px; }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .price { font-size: 17px; }
+  .card-title { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>ai</span> TRADING — 物件検索</div>
+  <div class="header-badge">社内デモ</div>
+</header>
+
+<div class="main">
+  <div class="page-title">物件データベース</div>
+  <div class="page-sub">キーワードまたはタグで絞り込み検索</div>
+
+  <div class="search-box">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="例：TSMC、準工業、大津町..." oninput="render()" />
+    <button class="clear-btn" onclick="clearSearch()">クリア</button>
+  </div>
+
+  <div class="filter-section">
+    <div class="filter-label">活用タイプ</div>
+    <div class="tag-group" id="tagFilters"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="result-meta" id="resultMeta"></div>
+  <div id="cards"></div>
+</div>
+
+<script>
+const properties = [
+  {
+    no: "No.204",
+    type: "事業用地",
+    price: "7億7543万円",
+    pricePerTsubo: "88万/坪",
+    location: "熊本県菊池郡大津町",
+    area_tsubo: 881,
+    area_m2: 2913,
+    youto: "準工業地域",
+    kenpeiri: "60%",
+    yousekiri: "200%",
+    chime: "雑種地、畑",
+    mapUrl: "https://maps.app.goo.gl/vZwbECGLZ2QASXTx6",
+    tags: {
+      use: ["工場・倉庫適地", "ロードサイド"],
+      loc: ["熊本県", "大津町", "325沿線", "TSMC近接"],
+      feat: ["準工業地域", "881坪", "所有権"],
+      alert: []
+    },
+    usage: [
+      "工場・製造施設（準工業地域のため即建設可）",
+      "物流倉庫・配送センター",
+      "商業施設・ロードサイド店舗",
+      "TSMC関連サプライヤー用地としての需要期待",
+      "太陽光発電（広大な平地活用）"
+    ]
+  },
+  {
+    no: "No.230",
+    type: "事業用地",
+    price: "26億6013万円",
+    pricePerTsubo: "88万/坪",
+    location: "熊本県 325沿線",
+    area_tsubo: 3022,
+    area_m2: 9993,
+    youto: "準工業地域",
+    kenpeiri: "60%",
+    yousekiri: "200%",
+    chime: "山林地、畑",
+    mapUrl: "https://maps.app.goo.gl/2QQeNVFWmk9ek4qo6",
+    tags: {
+      use: ["大規模開発", "工場用地"],
+      loc: ["熊本県", "325沿線", "TSMC近接"],
+      feat: ["準工業地域", "3022坪", "大規模", "所有権"],
+      alert: ["造成工事必要"]
+    },
+    usage: [
+      "大規模工場・半導体関連施設（TSMC第2工場隣接）",
+      "物流・配送の大型拠点",
+      "データセンター用地",
+      "まとまった面積を活かした複合開発",
+      "造成後の工業団地・宅地分譲"
+    ]
+  }
+];
+
+const allTags = ["工場・倉庫適地", "大規模開発", "ロードサイド", "TSMC近接", "準工業地域", "325沿線", "造成工事必要"];
+let activeTags = new Set();
+
+function toggleTag(tag) {
+  activeTags.has(tag) ? activeTags.delete(tag) : activeTags.add(tag);
+  render();
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  activeTags.clear();
+  render();
+}
+
+document.getElementById("tagFilters").innerHTML = allTags.map(t => {
+  const id = "tb_" + t.replace(/[^\w]/g, "_");
+  return `<button class="tag-btn" id="${id}" onclick="toggleTag('${t}')">${t}</button>`;
+}).join("");
+
+function render() {
+  const kw = document.getElementById("searchInput").value.toLowerCase();
+
+  allTags.forEach(t => {
+    const el = document.getElementById("tb_" + t.replace(/[^\w]/g, "_"));
+    if (el) el.className = "tag-btn" + (activeTags.has(t) ? " active" : "");
+  });
+
+  const filtered = properties.filter(p => {
+    const blob = JSON.stringify(p).toLowerCase();
+    const kwOk = !kw || blob.includes(kw);
+    const tagOk = activeTags.size === 0 || [...activeTags].every(t => blob.includes(t));
+    return kwOk && tagOk;
+  });
+
+  document.getElementById("resultMeta").innerHTML =
+    `<strong>${filtered.length}件</strong> / 全${properties.length}件`;
+
+  if (filtered.length === 0) {
+    document.getElementById("cards").innerHTML =
+      `<div class="no-result"><div class="no-result-icon">&#128270;</div><div>条件に一致する物件がありません</div></div>`;
+    return;
+  }
+
+  document.getElementById("cards").innerHTML = filtered.map(p => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-no">${p.no} · ${p.type}</div>
+          <div class="card-title">${p.location}</div>
+          <div class="card-youto">${p.youto} · ${p.chime}</div>
+        </div>
+        <div class="price-block">
+          <div class="price">${p.price}</div>
+          <div class="price-per">${p.pricePerTsubo}</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-label">面積</div>
+          <div class="stat-val">${p.area_tsubo}坪</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">建ぺい率</div>
+          <div class="stat-val">${p.kenpeiri}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">容積率</div>
+          <div class="stat-val">${p.yousekiri}</div>
+        </div>
+      </div>
+
+      <div class="tags-row">
+        ${p.tags.use.map(t => `<span class="tag tag-use">${t}</span>`).join("")}
+        ${p.tags.loc.map(t => `<span class="tag tag-loc">${t}</span>`).join("")}
+        ${p.tags.feat.map(t => `<span class="tag tag-feat">${t}</span>`).join("")}
+        ${p.tags.alert.map(t => `<span class="tag tag-alert">${t}</span>`).join("")}
+      </div>
+
+      <div class="usage-panel">
+        <div class="usage-header">活用可能性</div>
+        ${p.usage.map(u => `
+          <div class="usage-item">
+            <div class="usage-dot"></div>
+            <span>${u}</span>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="card-footer">
+        <a class="map-link" href="${p.mapUrl}" target="_blank">&#127757; Google Mapで確認</a>
+        <span class="chime-badge">${p.area_m2.toLocaleString()}㎡</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+render();
+</script>
+</body>
+</html>
